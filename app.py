@@ -27,10 +27,9 @@ with st.sidebar:
     
 
 
-@st.cache(allow_output_mutation=True)
+@st.cache_resource
 def load_model():
-    model=tf.keras.models.load_model('potato_model.h5')
-    return model
+    return tf.keras.models.load_model('potato_model.h5', compile=False)
 with st.spinner('Model is being loaded..'):
     model=load_model()
 
@@ -39,10 +38,10 @@ st.write("""
          """
          )
 
-file = st.file_uploader("", type=["jpg", "png"])
+file = st.file_uploader("Upload an image", type=["jpg", "png"], label_visibility="collapsed")
 def import_and_predict(image_data, model):
         size = (256,256)    
-        image = ImageOps.fit(image_data, size, Image.ANTIALIAS)
+        image = ImageOps.fit(image_data, size, Image.Resampling.LANCZOS)
         img = np.asarray(image)
         img_reshape = img[np.newaxis,...]
         prediction = model.predict(img_reshape)
@@ -51,7 +50,7 @@ if file is None:
     st.text("Please upload an image file")
 else:
     image = Image.open(file)
-    st.image(image, use_column_width=True)
+    st.image(image, width="stretch")
     predictions = import_and_predict(image, model)
     class_names = ['Early blight', 'Late blight', 'Healthy']
     string = "Prediction : " + class_names[np.argmax(predictions)]
